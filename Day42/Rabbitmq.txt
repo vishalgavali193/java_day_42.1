@@ -1,0 +1,143 @@
+OpenFeign-- is used in microservices to simply REST API calls between services.
+DOCKER - Containerization- It will provide build, package & deploy functionality with ENV.
+
+JMS
+Message Driven Bean
+
+RabbitMQ - POST Office in Microservices Architecture
+
+RabbitMQ is a message broker that helps different microservices communicate with each other asynchronously using messages instead of direct API calls.
+
+
+Why RabbitMQ is used in Microservices?
+
+In microservices, services should be loosely coupled. Instead of calling each other directly (REST), they send messages through RabbitMQ.
+
+  Problems solved:
+
+ Avoid tight coupling between services
+ Handle high traffic using queues
+ Improve reliability (messages are not lost)
+ Enable async processing
+
+  Basic Architecture
+
+Producer (Service A) → Exchange → Queue → Consumer (Service B)
+
+ Components:
+
+ 1. Producer
+
+ Sends messages
+ Example: Order Service sends order data
+
+ 2. Exchange
+
+ Routes messages to queues
+ Types:
+
+   Direct
+   Fanout
+   Topic
+   Headers
+
+ 3. Queue
+
+ Stores messages until consumed
+
+ 4. Consumer
+
+ Receives and processes messages
+ Example: Payment Service processes order
+
+How it works
+
+ Scenario: Ecommerce system
+
+1. Order Service
+
+    Creates order
+    Sends message to RabbitMQ
+
+2. RabbitMQ
+
+    Stores message in queue
+
+3. Payment Service
+
+    Consumes message
+    Processes payment
+
+4. Notification Service
+
+    Sends email/SMS
+
+Services don’t call each other directly.
+
+  Communication Pattern
+
+ 1. Asynchronous Messaging
+
+ Service sends message and continues work
+ No waiting for response
+
+ 2. EventDriven Architecture
+
+ Services react to events
+ Example: `OrderCreated`, `PaymentCompleted`
+
+Types of Exchanges
+ 1. Direct Exchange
+ Route based on exact key
+
+ 2. Fanout Exchange
+ Send message to all queues (broadcast)
+
+ 3. Topic Exchange
+ Route using pattern (e.g., `order.`)
+
+ 4. Headers Exchange
+ Route using headers instead of routing key
+
+Advantages
+ Loose coupling
+ High scalability
+ Fault tolerance (messages persisted)
+ Load balancing (multiple consumers)
+ Retry mechanism support
+
+Disadvantages
+ Extra infrastructure to maintain
+ Slight latency (async nature)
+ Debugging is harder than REST
+ Message duplication handling needed
+
+  RabbitMQ vs REST in Microservices
+
+| Feature        	  | RabbitMQ             | REST API          |
+
+| Communication    | Async            		| Sync              |
+| Coupling        	  | Loose                		| Tight             |
+| Performance       | Better for high load | Limited           |
+| Failure handling | Retry possible       	| Immediate failure |
+
+  Spring Boot Integration
+
+Use:
+ `springbootstarteramqp`
+
+ Key Annotations:
+ `@EnableRabbit`
+ `@RabbitListener` → Consumer
+ `RabbitTemplate` → Producer
+
+  Simple Flow in Spring Boot
+
+ Producer:
+rabbitTemplate.convertAndSend("exchange", "routingKey", message);
+
+ Consumer:
+@RabbitListener(queues = "queueName")
+public void receiveMessage(String msg) {
+    System.out.println(msg);
+}
